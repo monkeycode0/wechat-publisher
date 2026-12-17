@@ -1,0 +1,7 @@
+{
+  "title": "把公众号发布做成一条命令",
+  "author": "星河尘火",
+  "digest": "排版模块产出 HTML，发布模块用 Playwright 填后台，默认只存草稿。",
+  "cover_path": "cover.png",
+  "source_url": "https://example.com/posts/wechat-publisher"
+}

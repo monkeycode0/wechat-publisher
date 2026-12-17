@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>微信公众平台 - 首页</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; background: #f5f6f7; }
+  header { background: #fff; padding: 16px 32px; border-bottom: 1px solid #e7e7eb; }
+  main { padding: 32px; }
+  .card { background: #fff; padding: 24px; border-radius: 8px; display: inline-block; }
+  a { color: #576b95; text-decoration: none; }
+</style>
+</head>
+<body>
+  <header id="js_main" class="weui-desktop-account">
+    <strong>星河尘火</strong>（mock 后台）
+  </header>
+  <main>
+    <div class="card">
+      <h3>新的创作</h3>
+      <ul>
+        <li><a id="new_article_link" href="#">文章</a></li>
+      </ul>
+    </div>
+  </main>
+  <script>
+    const token = new URLSearchParams(location.search).get('token') || '';
+    // 复刻真实后台：入口 href 带 token；不带 isNew，便于模拟直连地址失效后的兜底
+    document.getElementById('new_article_link').href =
+      '/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&type=10&token=' + token;
+  </script>
+</body>
+</html>

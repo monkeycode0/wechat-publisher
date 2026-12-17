@@ -1,0 +1,13 @@
+# 公众号流水线 · 运行依赖（Python 3.10+）
+
+# ---- 排版（md2wx） ----
+markdown>=3.5,<4.0      # Markdown 解析（tables / fenced_code / footnotes / attr_list 等扩展）
+Pygments>=2.17,<3.0     # 代码块语法高亮，输出内联 style（noclasses=True）
+beautifulsoup4>=4.12,<5.0  # HTML 后处理：注入内联样式、清理 class/id
+
+# ---- 发布（Playwright） ----
+playwright>=1.44,<2.0   # 浏览器自动化驱动（Chromium），锁 v1.x 以稳定 API；装完需 `python -m playwright install chromium`
+python-dotenv>=1.0,<2.0 # 可选：读取 .env 配置；未安装时只读环境变量，功能不受影响
+
+# ---- 测试 ----
+pytest>=8.0,<9.0        # 排版单测 + mock 后台端到端测试

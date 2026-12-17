@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>微信公众平台</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #f5f6f7; margin: 0; padding: 40px; }
+  .login__type__container { width: 420px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 24px; text-align: center; }
+  .login__type__container__scan__qrcode { border: 1px solid #eee; }
+  .login__tips { color: #fa5151; }
+  .login__type__container__scan__tips { color: #888; margin-top: 12px; }
+</style>
+</head>
+<body class="login">
+  <div class="login__type__container">
+    <h2 class="login__type__container__title">微信公众平台</h2>
+    <p id="js_login_tips" class="login__tips" hidden>登录超时，请重新扫码登录</p>
+    <div id="js_qrcode" class="login__type__container__scan">
+      <img id="js_qrcode_img" class="login__type__container__scan__qrcode"
+           src="/mock/qr.svg" alt="登录二维码" width="220" height="220">
+      <p class="login__type__container__scan__tips">请使用微信扫一扫登录</p>
+    </div>
+  </div>
+  <script>
+    if (new URLSearchParams(location.search).get('expired')) {
+      document.getElementById('js_login_tips').hidden = false;
+    }
+    async function poll() {
+      try {
+        const res = await fetch('/mock/status', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.scanned) {
+          location.href = '/mock/landing';
+          return;
+        }
+      } catch (err) { /* 忽略轮询失败 */ }
+      setTimeout(poll, 250);
+    }
+    poll();
+  </script>
+</body>
+</html>

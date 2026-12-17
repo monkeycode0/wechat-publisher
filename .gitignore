@@ -1,0 +1,19 @@
+# 登录态与密钥：一律不入库
+.env
+.secrets/
+*.storage_state.json
+
+# 运行产物
+artifacts/
+logs/
+
+# 交付包与二维码等运行时图片
+*.zip
+*qr*.png
+*qrcode*.png
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

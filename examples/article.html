@@ -1,0 +1,19 @@
+<section style="font-size:16px;line-height:1.8;color:#333333;letter-spacing:0.5px;">
+  <p style="margin:0 0 16px;">公众号「星河尘火」的第二篇文章，用来演示发布模块的输入格式。</p>
+
+  <h2 style="font-size:18px;color:#111111;margin:24px 0 12px;">一、为什么要拆成两个模块</h2>
+  <p style="margin:0 0 16px;">排版模块只关心 Markdown 怎么变成内联样式 HTML，发布模块只关心怎么把 HTML 送进后台。</p>
+  <p style="margin:0 0 16px;">两者通过 <code style="background:#f2f2f2;padding:2px 4px;border-radius:3px;">article.html</code> 与 <code style="background:#f2f2f2;padding:2px 4px;border-radius:3px;">meta.json</code> 解耦。</p>
+
+  <h2 style="font-size:18px;color:#111111;margin:24px 0 12px;">二、发布模块做什么</h2>
+  <ul style="padding-left:20px;margin:0 0 16px;">
+    <li style="margin-bottom:8px;">扫码登录，保存登录态，后续复用；</li>
+    <li style="margin-bottom:8px;">填入标题、作者、摘要，注入正文 HTML；</li>
+    <li style="margin-bottom:8px;">上传封面，默认只存草稿；</li>
+    <li>只有显式加 <code style="background:#f2f2f2;padding:2px 4px;border-radius:3px;">--publish</code> 才会真正发表。</li>
+  </ul>
+
+  <blockquote style="border-left:3px solid #576b95;margin:0 0 16px;padding:8px 16px;color:#666666;background:#f7f8fa;">
+    自动化只能省掉重复劳动，发布前的判断仍然留给人。
+  </blockquote>
+</section>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>从 Markdown 到公众号：一套可维护的排版流水线 · 公众号预览</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eceff3;
+    color: #3f3f3f;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 22px;
+    background: rgba(255, 255, 255, .86);
+    border-bottom: 1px solid rgba(127, 127, 127, .18);
+    backdrop-filter: blur(10px);
+  }
+  .bar-title { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+  .bar-meta { font-size: 12px; color: #8a8f98; }
+  .actions { display: flex; align-items: center; gap: 10px; }
+  button {
+    font: inherit; font-size: 13px; line-height: 1;
+    padding: 9px 16px; border-radius: 6px; border: 1px solid transparent;
+    cursor: pointer; transition: opacity .15s ease;
+  }
+  button:hover { opacity: .88; }
+  button:active { opacity: .72; }
+  #btn-copy { background: #c0392b; color: #ffffff; font-weight: 600; }
+  #btn-theme { background: transparent; color: #3f3f3f; border-color: rgba(127, 127, 127, .35); }
+  .stage { display: flex; justify-content: center; padding: 28px 16px 20px; }
+  .phone {
+    width: 420px; max-width: 100%;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 14px 44px rgba(15, 20, 30, .14);
+    overflow: hidden;
+  }
+  .phone-head {
+    display: flex; justify-content: space-between;
+    padding: 10px 18px;
+    font-size: 12px; color: #8a8f98;
+    border-bottom: 1px solid rgba(127, 127, 127, .18);
+  }
+  #wx-article { padding: 22px 20px 28px; }
+  .tip {
+    max-width: 720px; margin: 0 auto; padding: 0 20px 56px;
+    font-size: 12px; line-height: 1.9; color: #8a8f98; text-align: center;
+  }
+  .tip code {
+    font-family: SFMono-Regular, Consolas, Menlo, monospace;
+    background: rgba(127, 127, 127, .14); padding: 1px 5px; border-radius: 3px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 12px);
+    padding: 10px 18px; border-radius: 8px;
+    background: rgba(24, 28, 36, .92); color: #fff;
+    font-size: 13px; opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 560px) {
+    .bar { flex-wrap: wrap; padding: 10px 14px; }
+    .stage { padding: 14px 8px 12px; }
+    .phone { border-radius: 10px; }
+    #wx-article { padding: 18px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <div>
+      <p class="bar-title">公众号预览</p>
+      <div class="bar-meta">主题 素白 · 内容宽度 420px</div>
+    </div>
+    <div class="actions">
+      <button id="btn-copy" type="button">复制到公众号</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="phone">
+      <div class="phone-head"><span>星河尘火</span><span>图文预览</span></div>
+      <article id="wx-article"><section style='font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; line-height: 1.8; color: #3f3f3f; letter-spacing: 0.4px; word-break: break-word; overflow-wrap: break-word; background-color: #ffffff; text-align: left'><h1 style="font-size: 22px; font-weight: 700; color: #1f1f1f; text-align: center; line-height: 1.5; letter-spacing: 1px; margin: 32px 0 22px; padding-bottom: 12px; border-bottom: 1px solid #ececec">从 Markdown 到公众号：一套可维护的排版流水线</h1>
+<blockquote style="margin: 0 0 20px; padding: 12px 16px; background-color: #f7f8f9; border-left: 3px solid #d6d9dd; border-radius: 0 4px 4px 0; color: #6b7075; font-size: 15px; line-height: 1.8">
+<p style="font-size: 15px; line-height: 1.8; color: #6b7075; margin: 0; letter-spacing: 0.4px; text-align: left">写作只负责内容，排版交给模板。这篇文章本身，就是用下面这套命令排出来的。</p>
+</blockquote>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">公众号后台的编辑器有两个硬约束：<strong style="color: #1f1f1f; font-weight: 600">不加载外链样式表</strong>，也会把 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>class</code> 和 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>&lt;style&gt;</code> 清掉。因此所有样式都必须写进 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>style</code> 属性，而且要在粘贴之前就写死。</p>
+<h2 style="font-size: 19px; font-weight: 700; color: #1f1f1f; margin: 32px 0 14px; padding-left: 10px; border-left: 4px solid #c0392b; line-height: 1.5; letter-spacing: 0.5px">为什么需要转换器</h2>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">手写内联样式不是不行，只是每改一次主题就要全篇返工。把「结构」和「样式」拆开之后，流程变成三件事：</p>
+<ol style="margin: 0 0 18px; padding-left: 24px; list-style-type: decimal">
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">用 Markdown 写正文，专心处理内容；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">转换器把 HTML 标签映射到主题里的 CSS 声明；<ul style="margin: 6px 0 0; padding-left: 20px; list-style-type: disc">
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">标签级样式来自主题的 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>elements</code>；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">代码高亮由 Pygments 生成内联 token 样式；</li>
+</ul>
+</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">粘贴进编辑器，只做最后的人工检查。</li>
+</ol>
+<section style="margin: 0 0 22px; text-align: center"><img alt="Markdown 转换流程示意" data-local-src="/workspace/wechat-publisher/images/demo-cover.png" src="images/demo-cover.png" style="max-width: 100%; width: auto; height: auto; display: block; margin: 0 auto; border-radius: 6px"/><section style="margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #9aa0a6; text-align: center">Markdown 转换流程示意</section></section>
+<h2 style="font-size: 19px; font-weight: 700; color: #1f1f1f; margin: 32px 0 14px; padding-left: 10px; border-left: 4px solid #c0392b; line-height: 1.5; letter-spacing: 0.5px">一条命令完成转换</h2>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">安装依赖后，在项目根目录执行：</p>
+<section style="margin: 0 0 22px; border: 1px solid #e6e8eb; border-radius: 8px; overflow: hidden; background-color: #f6f8fa"><section style='padding: 6px 14px; font-size: 12px; line-height: 1.6; color: #8a8f98; background-color: #eef1f4; border-bottom: 1px solid #e6e8eb; letter-spacing: 1px; text-transform: uppercase; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace'>bash</section><pre style='margin: 0; padding: 14px 16px; overflow-x: auto; background-color: #f6f8fa; font-size: 13px; line-height: 1.65; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; color: #24292f; white-space: pre-wrap; word-break: break-word'><code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; color: #24292f; background-color: transparent; padding: 0; margin: 0; border-radius: 0; white-space: pre-wrap; word-break: break-word'>python<span style="color: #BBB"> </span>-m<span style="color: #BBB"> </span>md2wx<span style="color: #BBB"> </span>sample.md<span style="color: #BBB"> </span>-o<span style="color: #BBB"> </span>preview.html<span style="color: #BBB"> </span>--theme<span style="color: #BBB"> </span>default</code></pre></section>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">命令会读入 Markdown，输出一个可以双击打开的 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>preview.html</code>。页面右上角的「复制到公众号」按钮，复制的是<strong style="color: #1f1f1f; font-weight: 600">正文 HTML</strong>，不含预览页的头部和按钮。</p>
+<h3 style="font-size: 17px; font-weight: 600; color: #c0392b; margin: 24px 0 12px; line-height: 1.5; letter-spacing: 0.5px">主题只是一份 JSON</h3>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">主题文件长这样，改颜色不需要动 Python：</p>
+<section style="margin: 0 0 22px; border: 1px solid #e6e8eb; border-radius: 8px; overflow: hidden; background-color: #f6f8fa"><section style='padding: 6px 14px; font-size: 12px; line-height: 1.6; color: #8a8f98; background-color: #eef1f4; border-bottom: 1px solid #e6e8eb; letter-spacing: 1px; text-transform: uppercase; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace'>json</section><pre style='margin: 0; padding: 14px 16px; overflow-x: auto; background-color: #f6f8fa; font-size: 13px; line-height: 1.65; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; color: #24292f; white-space: pre-wrap; word-break: break-word'><code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; color: #24292f; background-color: transparent; padding: 0; margin: 0; border-radius: 0; white-space: pre-wrap; word-break: break-word'>{
+<span style="color: #BBB"> </span><span style="color: #062873; font-weight: bold">"name"</span>:<span style="color: #BBB"> </span><span style="color: #4070A0">"default"</span>,
+<span style="color: #BBB"> </span><span style="color: #062873; font-weight: bold">"pygments_style"</span>:<span style="color: #BBB"> </span><span style="color: #4070A0">"friendly"</span>,
+<span style="color: #BBB"> </span><span style="color: #062873; font-weight: bold">"elements"</span>:<span style="color: #BBB"> </span>{
+<span style="color: #BBB"> </span><span style="color: #062873; font-weight: bold">"h2"</span>:<span style="color: #BBB"> </span>{
+<span style="color: #BBB"> </span><span style="color: #062873; font-weight: bold">"border-left"</span>:<span style="color: #BBB"> </span><span style="color: #4070A0">"4px solid #c0392b"</span>,
+<span style="color: #BBB"> </span><span style="color: #062873; font-weight: bold">"padding-left"</span>:<span style="color: #BBB"> </span><span style="color: #4070A0">"10px"</span>
+<span style="color: #BBB"> </span>}
+<span style="color: #BBB"> </span>}
+}</code></pre></section>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">转换器只认 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>elements</code> 里的「标签 → CSS 声明」，所以新增主题就是复制一份 JSON 再改值。</p>
+<h2 style="font-size: 19px; font-weight: 700; color: #1f1f1f; margin: 32px 0 14px; padding-left: 10px; border-left: 4px solid #c0392b; line-height: 1.5; letter-spacing: 0.5px">支持的元素</h2>
+<table style="width: 100%; border-collapse: collapse; border-spacing: 0; margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #444444; word-break: break-word">
+<thead style="background-color: #f5f6f7">
+<tr>
+<th style="background-color: #f5f6f7; color: #222222; font-weight: 600; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">元素</th>
+<th style="background-color: #f5f6f7; color: #222222; font-weight: 600; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">Markdown 写法</th>
+<th style="background-color: #f5f6f7; color: #222222; font-weight: 600; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">输出处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">标题</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">井号开头</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">左侧 4px 强调色竖线</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">引用</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">大于号开头</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">浅灰底 + 左侧细线</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">列表</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">短横线或数字</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">自定义行距与缩进</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">表格</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">竖线分隔</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">全边框、表头浅灰</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">代码块</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">三个反引号</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">Pygments 内联高亮</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">行内代码</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">单个反引号</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">强调色 + 浅底</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">图片</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">感叹号加方括号</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">alt 自动变图注</td>
+</tr>
+<tr>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">分割线</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: left">三个短横线</td>
+<td style="background-color: #ffffff; color: #444444; font-size: 14px; line-height: 1.6; padding: 9px 12px; border: 1px solid #e3e5e8; text-align: center">虚线</td>
+</tr>
+</tbody>
+</table>
+<blockquote style="margin: 0 0 20px; padding: 12px 16px; background-color: #f7f8f9; border-left: 3px solid #d6d9dd; border-radius: 0 4px 4px 0; color: #6b7075; font-size: 15px; line-height: 1.8">
+<p style="font-size: 15px; line-height: 1.8; color: #6b7075; margin: 0; letter-spacing: 0.4px; text-align: left">表格单元格里如果需要竖线，必须用反斜杠转义，这是 Markdown 语法本身的限制。</p>
+</blockquote>
+<h2 style="font-size: 19px; font-weight: 700; color: #1f1f1f; margin: 32px 0 14px; padding-left: 10px; border-left: 4px solid #c0392b; line-height: 1.5; letter-spacing: 0.5px">代码高亮是怎么做的</h2>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">Pygments 默认输出 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>class</code>，而公众号会丢弃它。这里用 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>noclasses=True</code> 让每种 token 直接带上 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>style</code>：</p>
+<section style="margin: 0 0 22px; border: 1px solid #e6e8eb; border-radius: 8px; overflow: hidden; background-color: #f6f8fa"><section style='padding: 6px 14px; font-size: 12px; line-height: 1.6; color: #8a8f98; background-color: #eef1f4; border-bottom: 1px solid #e6e8eb; letter-spacing: 1px; text-transform: uppercase; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace'>python</section><pre style='margin: 0; padding: 14px 16px; overflow-x: auto; background-color: #f6f8fa; font-size: 13px; line-height: 1.65; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; color: #24292f; white-space: pre-wrap; word-break: break-word'><code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; color: #24292f; background-color: transparent; padding: 0; margin: 0; border-radius: 0; white-space: pre-wrap; word-break: break-word'><span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">pygments</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> highlight
+<span style="color: #007020; font-weight: bold">from</span><span style="color: #BBB"> </span><span style="color: #0E84B5; font-weight: bold">pygments.formatters</span><span style="color: #BBB"> </span><span style="color: #007020; font-weight: bold">import</span> HtmlFormatter
+
+formatter <span style="color: #666">=</span> HtmlFormatter(noclasses<span style="color: #666">=</span><span style="color: #007020; font-weight: bold">True</span>, nowrap<span style="color: #666">=</span><span style="color: #007020; font-weight: bold">True</span>, style<span style="color: #666">=</span><span style="color: #4070A0">"friendly"</span>)
+inner <span style="color: #666">=</span> highlight(code, lexer, formatter)</code></pre></section>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">长代码在手机上不会横向截断，<code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>pre</code> 使用 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>pre-wrap</code> 自动换行：</p>
+<section style="margin: 0 0 22px; border: 1px solid #e6e8eb; border-radius: 8px; overflow: hidden; background-color: #f6f8fa"><section style='padding: 6px 14px; font-size: 12px; line-height: 1.6; color: #8a8f98; background-color: #eef1f4; border-bottom: 1px solid #e6e8eb; letter-spacing: 1px; text-transform: uppercase; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace'>text</section><pre style='margin: 0; padding: 14px 16px; overflow-x: auto; background-color: #f6f8fa; font-size: 13px; line-height: 1.65; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; color: #24292f; white-space: pre-wrap; word-break: break-word'><code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; color: #24292f; background-color: transparent; padding: 0; margin: 0; border-radius: 0; white-space: pre-wrap; word-break: break-word'>$ python -m md2wx sample.md --theme night
+已生成 sample.html（38,412 字符，主题 night，模式 preview）</code></pre></section>
+<h2 style="font-size: 19px; font-weight: 700; color: #1f1f1f; margin: 32px 0 14px; padding-left: 10px; border-left: 4px solid #c0392b; line-height: 1.5; letter-spacing: 0.5px">发布端还要做什么</h2>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">转换器只负责排版，不碰账号。图片需要发布端自己上传：</p>
+<ul style="margin: 0 0 18px; padding-left: 24px; list-style-type: disc">
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f"><code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>src</code> 保留 Markdown 里的相对路径，方便本地预览；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f"><code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>data-local-src</code> 是解析后的本地绝对路径，发布端按它读文件、上传素材库；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">上传完成后，把 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>src</code> 换成微信返回的图片地址。</li>
+</ul>
+<hr style="border: none; border-top: 1px dashed #dcdfe3; margin: 28px 0; height: 0; background-color: transparent"/>
+<h2 style="font-size: 19px; font-weight: 700; color: #1f1f1f; margin: 32px 0 14px; padding-left: 10px; border-left: 4px solid #c0392b; line-height: 1.5; letter-spacing: 0.5px">已知限制</h2>
+<ul style="margin: 0 0 18px; padding-left: 24px; list-style-type: disc">
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">外链在公众号正文里会被降级为纯文本，只有公众号文章链接可以保留；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">脚注的锚点跳转在公众号里无效，所以输出把角标改成纯文本 <code style='font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; color: #c0392b; background-color: #f5f6f7; padding: 2px 6px; margin: 0 2px; border-radius: 4px; word-break: break-word'>[1]</code>；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">复杂 HTML、折叠面板、脚本不会生效，公众号会直接过滤；</li>
+<li style="margin: 6px 0; font-size: 16px; line-height: 1.8; color: #3f3f3f">表格列数太多时，手机上仍然显得拥挤，建议控制在 4 列以内。</li>
+</ul>
+<p style="font-size: 16px; line-height: 1.85; color: #3f3f3f; margin: 0 0 18px; letter-spacing: 0.4px; text-align: justify">这套流程的目标不是「一键发布」，而是把重复劳动压到一条命令，剩下的判断留给人<sup style="font-size: 12px; color: #c0392b; line-height: 1; vertical-align: super">[1]</sup>。</p>
+<section style="margin: 32px 0 0; padding-top: 14px; border-top: 1px solid #ececec; font-size: 13px; line-height: 1.7; color: #8a8f98">
+
+<ol style="margin: 0; padding-left: 20px; font-size: 13px; color: #8a8f98">
+<li style="margin: 4px 0; font-size: 13px; line-height: 1.7; color: #8a8f98">
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #8a8f98">比如封面图选哪张、开头要不要加一句钩子，这些暂时不打算交给脚本。</p>
+</li>
+</ol>
+</section></section></article>
+    </div>
+  </main>
+
+  <p class="tip">
+    点「复制到公众号」后，在公众号图文编辑器正文区粘贴（Ctrl/Cmd + V）。<br />
+    粘贴时会带入内联样式；图片仍是本地路径，需按 README 的约定先上传到素材库再替换。<br />
+    预览宽度为手机近似值，最终效果以公众号编辑器为准。
+  </p>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var article = document.getElementById('wx-article');
+  var toastEl = document.getElementById('toast');
+  var timer = null;
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function legacyCopy() {
+    var range = document.createRange();
+    range.selectNodeContents(article);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    selection.removeAllRanges();
+    return ok;
+  }
+
+  document.getElementById('btn-copy').addEventListener('click', function () {
+    var html = article.innerHTML;
+    var text = article.innerText;
+    if (navigator.clipboard && window.ClipboardItem) {
+      var item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      });
+      navigator.clipboard.write([item]).then(function () {
+        toast('已复制，去公众号编辑器粘贴吧');
+      }).catch(function () {
+        toast(legacyCopy() ? '已复制（兼容模式）' : '复制失败，请手动全选复制');
+      });
+    } else {
+      toast(legacyCopy() ? '已复制（兼容模式）' : '复制失败，请手动全选复制');
+    }
+  });
+})();
+</script>
+</body>
+</html>
